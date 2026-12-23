@@ -47,6 +47,25 @@ async function getSettings() {
   return { ...DEFAULT_SETTINGS, ...data };
 }
 
+async function injectIntoOpenTabs() {
+  try {
+    const tabs = await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] });
+    for (const tab of tabs) {
+      if (!tab.id) continue;
+      try {
+        await chrome.scripting.executeScript({
+          target: { tabId: tab.id, allFrames: true },
+          files: ["content.js"]
+        });
+      } catch {
+        // Skip restricted or discarded tabs
+      }
+    }
+  } catch (err) {
+    console.warn("WordPeek: failed to inject into open tabs", err);
+  }
+}
+
 chrome.runtime.onInstalled.addListener(async () => {
   const existing = await chrome.storage.sync.get(null);
   const toSet = {};
@@ -58,6 +77,7 @@ chrome.runtime.onInstalled.addListener(async () => {
   }
   const settings = await getSettings();
   await updateToolbarState(settings.enabled);
+  await injectIntoOpenTabs();
 });
 
 chrome.runtime.onStartup.addListener(async () => {
@@ -326,6 +346,11 @@ function parseWiktionary(data, originalWord, matchedWord) {
 function getCandidateWords(rawWord) {
   const lower = rawWord.toLowerCase();
   const candidates = [lower];
+
+  // For multi-word phrases (e.g. "break a leg"), keep exact phrase instead of single-word stemming
+  if (lower.includes(" ")) {
+    return candidates;
+  }
 
   const add = (w) => {
     if (w && w.length >= 2 && !candidates.includes(w)) {

@@ -554,6 +554,17 @@
 
   function loadSettings() {
     try {
+      if (chrome.storage && chrome.storage.sync) {
+        chrome.storage.sync.get(DEFAULT_SETTINGS, (stored) => {
+          if (chrome.runtime.lastError) return;
+          if (stored) {
+            settings = { ...DEFAULT_SETTINGS, ...stored };
+            if (!isActiveHere()) dismissAll();
+            syncTheme();
+          }
+        });
+        return;
+      }
       chrome.runtime.sendMessage({ type: "GET_SETTINGS" }, (res) => {
         if (chrome.runtime.lastError) return;
         if (res && res.ok && res.settings) {
@@ -639,8 +650,7 @@
     const el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
     if (!el) return false;
     if (el.isContentEditable) return true;
-    const editableSelector =
-      'input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="textbox"], .cm-editor, .monaco-editor';
+    const editableSelector = "input, textarea, select, .cm-editor, .monaco-editor";
     return Boolean(el.closest && el.closest(editableSelector));
   }
 
@@ -653,14 +663,14 @@
       .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")
       .trim();
 
-    if (!trimmed || trimmed.length > 42) return "";
+    if (!trimmed || trimmed.length > 60) return "";
     // Must contain at least one letter
     if (!/\p{L}/u.test(trimmed)) return "";
     // Reject obvious URLs, emails, paths, code tokens
     if (/[/@_=<>{}\[\]\\|;:~`^%$#]/.test(trimmed)) return "";
-    // Allow 1 word, or at most 2 words (e.g., "ad hoc", "status quo")
+    // Allow single words and short idioms/phrases (up to 4 words, e.g. "break a leg")
     const parts = trimmed.split(" ").filter(Boolean);
-    if (parts.length > 2) return "";
+    if (parts.length > 4) return "";
     // Filter out tokens with digits inside
     if (/\d/.test(trimmed)) return "";
     return {
@@ -669,18 +679,29 @@
     };
   }
 
-  function getSelectionRect(selection) {
-    if (!selection || selection.rangeCount === 0) return null;
-    const range = selection.getRangeAt(0);
-    const rects = range.getClientRects();
-    for (const r of rects) {
-      if (r.width > 0 && r.height > 0) {
-        return r;
+  function getSelectionRect(selection, fallbackEvent) {
+    if (selection && selection.rangeCount > 0) {
+      const range = selection.getRangeAt(0);
+      const rects = range.getClientRects();
+      for (const r of rects) {
+        if (r.width > 0 && r.height > 0) {
+          return r;
+        }
+      }
+      const fallback = range.getBoundingClientRect();
+      if (fallback && (fallback.width > 0 || fallback.height > 0)) {
+        return fallback;
       }
     }
-    const fallback = range.getBoundingClientRect();
-    if (fallback && (fallback.width > 0 || fallback.height > 0)) {
-      return fallback;
+    if (fallbackEvent && typeof fallbackEvent.clientX === "number") {
+      return {
+        left: fallbackEvent.clientX,
+        right: fallbackEvent.clientX,
+        top: fallbackEvent.clientY - 10,
+        bottom: fallbackEvent.clientY + 10,
+        width: 1,
+        height: 20
+      };
     }
     return null;
   }
@@ -1171,9 +1192,9 @@
 
   // ---- Event listeners ----
 
-  document.addEventListener("mouseup", (e) => {
+  function handleSelectionEvent(e) {
     if (!isActiveHere()) return;
-    if (e.button !== 0) return; // left click only
+    if (e.button !== undefined && e.button !== 0) return; // left click only
     if (shadowHost && (e.target === shadowHost || shadowHost.contains(e.target))) return;
     if (isEditableTarget(e.target)) return;
 
@@ -1199,7 +1220,7 @@
         return;
       }
 
-      const rect = getSelectionRect(selection);
+      const rect = getSelectionRect(selection, e);
       if (!rect) return;
 
       // Skip if the exact same word's popover is already visible
@@ -1224,12 +1245,14 @@
         return;
       }
 
-      // Default: instant lookup on highlight
-      // For 2-word selections, stay quiet if no dictionary entry exists so casual reading stays clean
+      // Default: instant meaning & example on highlight for words and short idioms
       dismissTrigger();
-      performLookup(cleaned.text, rect, { silentOnMiss: cleaned.wordCount > 1 });
-    }, 18);
-  }, true);
+      performLookup(cleaned.text, rect, { silentOnMiss: false });
+    }, 28);
+  }
+
+  document.addEventListener("mouseup", handleSelectionEvent, true);
+  document.addEventListener("dblclick", handleSelectionEvent, true);
 
   document.addEventListener("mousedown", (e) => {
     if (isPointerInsideUI) return;
