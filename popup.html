@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WordPeek</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="app" id="app" data-theme="light">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="WordPeek" class="brand-icon" id="brandIcon" width="28" height="28" />
+        <div class="brand-text">
+          <h1 class="brand-name">WordPeek</h1>
+          <span class="status-text" id="statusText">Active on web pages</span>
+        </div>
+      </div>
+
+      <label class="switch" title="Turn WordPeek on or off">
+        <input type="checkbox" id="enabledToggle" aria-label="Enable WordPeek" />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section class="site-row hidden" id="siteRow">
+      <div class="site-info">
+        <span class="site-label">Current site</span>
+        <span class="site-host" id="siteHost">example.com</span>
+      </div>
+      <button type="button" class="site-btn" id="siteToggleBtn">Pause here</button>
+    </section>
+
+    <section class="search-section">
+      <form class="search-form" id="searchForm" autocomplete="off">
+        <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Look up a word..."
+          aria-label="Look up a word"
+          spellcheck="false"
+        />
+        <button type="submit" class="search-submit" id="searchSubmit" aria-label="Search">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </form>
+
+      <div class="result-card hidden" id="resultCard" aria-live="polite"></div>
+    </section>
+
+    <section class="controls">
+      <div class="control-group">
+        <span class="control-label">When highlighting</span>
+        <div class="segmented" role="group" aria-label="Trigger mode" id="triggerModeGroup">
+          <button type="button" class="seg-btn" data-value="instant">On select</button>
+          <button type="button" class="seg-btn" data-value="icon">Show icon</button>
+          <button type="button" class="seg-btn" data-value="alt">Alt + select</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Appearance</span>
+        <div class="segmented" role="group" aria-label="Appearance theme" id="themeGroup">
+          <button type="button" class="seg-btn" data-value="auto">Auto</button>
+          <button type="button" class="seg-btn" data-value="light">Light</button>
+          <button type="button" class="seg-btn" data-value="dark">Dark</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="recent-section hidden" id="recentSection">
+      <div class="recent-header">
+        <span class="control-label">Recent lookups</span>
+        <button type="button" class="clear-btn" id="clearRecentBtn">Clear</button>
+      </div>
+      <div class="recent-chips" id="recentChips"></div>
+    </section>
+
+    <footer class="footer">
+      <span class="hint-text">Select any word on a page to see its meaning &amp; example.</span>
+    </footer>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

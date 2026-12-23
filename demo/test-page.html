@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WordPeek — Reading Test Page</title>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --paper: #FFFFFF;
+      --text: #1E1D1B;
+      --muted: #6C6760;
+      --accent: #1F6E5D;
+      --border: rgba(26, 25, 24, 0.10);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #151413;
+        --paper: #1D1C1A;
+        --text: #EEECE7;
+        --muted: #9A958C;
+        --accent: #5EBBA5;
+        --border: rgba(242, 239, 233, 0.10);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+      line-height: 1.75;
+      padding: 48px 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+    article {
+      max-width: 660px;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 44px;
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.08);
+    }
+    .kicker {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 32px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14.5px;
+      color: var(--muted);
+      margin: 0 0 28px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    p {
+      font-size: 17.5px;
+      margin: 0 0 20px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .note {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 600px) {
+      article { padding: 28px 22px; }
+      h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <article>
+    <div class="kicker">WordPeek Playground</div>
+    <h1>A Quiet Morning for Reading</h1>
+    <p class="subtitle">Highlight any word below with your cursor to test WordPeek's instant meaning and example popover.</p>
+
+    <p>
+      Good essays have a <strong>serendipity</strong> to them: you begin searching for a pragmatic answer and stumble across an ephemeral idea that lingers long after you close the tab. Clear prose feels effortless, yet behind every lucid paragraph lies deliberate editing and restrained curiosity.
+    </p>
+
+    <p>
+      Try selecting words with punctuation attached, like “ubiquitous,” or inflected forms such as <em>running</em>, <em>ephemerally</em>, and <em>studied</em>. Words with multiple parts of speech—like <em>light</em>, <em>run</em>, or <em>craft</em>—let you switch between tabs right inside the card.
+    </p>
+
+    <p>
+      Meanwhile, highlighting a whole sentence or typing inside a form field should never interrupt you with an unwanted dictionary popup.
+    </p>
+
+    <label class="subtitle" style="display:block; border:none; margin: 18px 0 0; padding:0;">
+      Editable input check (selecting text here stays quiet):
+      <input type="text" value="Highlight resilience here — no popup should appear" />
+    </label>
+
+    <p class="note">
+      Tip: To test on this local file in Brave, enable <strong>Allow access to file URLs</strong> under <code>brave://extensions</code> → WordPeek → Details.
+    </p>
+  </article>
+</body>
+</html>
